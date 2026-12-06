@@ -146,15 +146,15 @@ type
     function GetFill: TBrush; inline;
     procedure SetFill(const Value: TBrush); inline;
     function GetFont: TFont; inline;
-    function GetWidth: Integer; inline;
-    function GetHeight: Integer; inline;
+    function GetWidth: Single; inline;
+    function GetHeight: Single; inline;
     property Scale: Single read GetScale;
     property Matrix: TMatrix read GetMatrix;
     property Stroke: TStrokeBrush read GetStroke;
     property Fill: TBrush read GetFill write SetFill;
     property Font: TFont read GetFont;
-    property Width: Integer read GetWidth;
-    property Height: Integer read GetHeight;
+    property Width: Single read GetWidth;
+    property Height: Single read GetHeight;
   end;
 
 implementation
@@ -211,7 +211,7 @@ begin
   Result := FCanvas.Font;
 end;
 
-function TAbstractCanvas.GetHeight: Integer;
+function TAbstractCanvas.GetHeight: Single;
 begin
   Result := FCanvas.Height;
 end;
@@ -231,7 +231,7 @@ begin
   Result := FCanvas.Stroke;
 end;
 
-function TAbstractCanvas.GetWidth: Integer;
+function TAbstractCanvas.GetWidth: Single;
 begin
   Result := FCanvas.Width;
 end;
