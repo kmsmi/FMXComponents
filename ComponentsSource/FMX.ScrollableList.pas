@@ -40,6 +40,7 @@ type
     procedure RebuildItems;                    // <<< LOOP
     procedure SetLoop(const Value: Boolean);   // <<< LOOP
     procedure ItemsChanged(Sender: TObject);   // <<< LOOP
+     procedure LayoutTexts; // <<< LOOP
     procedure AdjustTexts;
     procedure CreateTexts;
     procedure SetItems(const Value: TStrings);
@@ -71,9 +72,9 @@ type
     property ItemHeight: Single read FItemHeight write SetItemHeight;
     property SelectedItemHeight: Single read FSelectedItemHeight write SetSelectedItemHeight;
     property Items: TStrings read FItems write SetItems;
-    property OnChange: TNotifyEvent read FOnChange write SetOnChange;
-    property ItemIndex: Integer read GetItemIndex write SetItemIndex; // <<< LOOP
     property Loop: Boolean read FLoop write SetLoop; // <<< LOOP
+    property ItemIndex: Integer read GetItemIndex write SetItemIndex; // <<< LOOP
+    property OnChange: TNotifyEvent read FOnChange write SetOnChange;
   end;
 
 implementation
@@ -144,8 +145,9 @@ begin
   if FItemIndex <> Value then
   begin
     FItemIndex := Value;
-    CreateTexts;
-    AdjustTexts;
+    LayoutTexts;
+//    CreateTexts;
+//    AdjustTexts;
     FContainer.Position.Y := -(FItemIndex - 1) * ItemHeight;
   end;
 end;
@@ -223,6 +225,29 @@ begin
       FTextList[I].TextSettings.Font.Size := FFontSize;
     end;
   end;
+end;
+
+procedure TFMXScrollableList.LayoutTexts;
+var
+  I: Integer;
+  Y: Single;
+begin
+  if (Length(FTextList) <> GetDisplayItems.Count) then
+  begin
+    CreateTexts; // число элементов изменилось — только тут полная пересборка
+    Exit;
+  end;
+  Y := 0;
+  for I := 0 to High(FTextList) do
+  begin
+    FTextList[I].Position.Y := Y;
+    if I = FItemIndex then
+      Y := Y + FSelectedItemHeight
+    else
+      Y := Y + FItemHeight;
+  end;
+  FContainer.Height := Y;
+  AdjustTexts;
 end;
 
 procedure TFMXScrollableList.CreateTexts;
