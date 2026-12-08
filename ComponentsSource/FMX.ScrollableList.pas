@@ -182,24 +182,42 @@ procedure TFMXScrollableList.ItemsChanged(Sender: TObject);
 var
   SavedReal: Integer;
 begin
-  // запоминаем выбранный элемент (как реальный индекс)
+  // запоминаем выбранный элемент как реальный индекс
   SavedReal := -1;
   if (FItemIndex >= 0) and (FRealCount > 0) then
     SavedReal := WrapIndex(FItemIndex);
 
   RebuildItems;
 
-  if FLoop and (FRealCount > 0) then
+  if FRealCount = 0 then
   begin
-    if (SavedReal >= 0) and (SavedReal < FRealCount) then
-      SetInternalIndex(SavedReal + FRealCount) // сохранить прежний выбор
+    FItemIndex := -1;
+    if Assigned(FContainer) then
+    begin
+      CreateTexts;
+      AdjustTexts;
+      FContainer.Position.Y := ItemHeight; // пустой список — окно в нейтральном виде
+    end;
+    Exit;
+  end;
+
+  if SavedReal >= FRealCount then
+    SavedReal := FRealCount - 1; // список укоротился — зажимаем выбор
+
+  FItemIndex := -2; // <<< LOOP: форсируем пересборку, см. ниже
+
+  if FLoop then
+  begin
+    if SavedReal >= 0 then
+      SetInternalIndex(SavedReal + FRealCount)
     else
-      SetInternalIndex(FRealCount); // выбор сброшен/список пуст был — первый элемент
+      SetInternalIndex(FRealCount); // выбора не было — первый элемент
   end
   else
   begin
-    FItemIndex := -1;
-    CreateTexts;
+    if SavedReal < 0 then
+      SavedReal := 0;
+    SetInternalIndex(SavedReal); // сохраняем выбор в обычном режиме тоже
   end;
 end;
 
@@ -231,15 +249,18 @@ procedure TFMXScrollableList.LayoutTexts;
 var
   I: Integer;
   Y: Single;
+  AItems: TStrings;
 begin
-  if (Length(FTextList) <> GetDisplayItems.Count) then
+  AItems := GetDisplayItems;
+  if (Length(FTextList) <> AItems.Count) then
   begin
-    CreateTexts; // число элементов изменилось — только тут полная пересборка
+    CreateTexts;
     Exit;
   end;
   Y := 0;
   for I := 0 to High(FTextList) do
   begin
+    FTextList[I].Text := AItems[I]; // <<< LOOP: содержимое тоже актуализируем
     FTextList[I].Position.Y := Y;
     if I = FItemIndex then
       Y := Y + FSelectedItemHeight
@@ -512,5 +533,4 @@ begin
 end;
 
 end.
-
 
