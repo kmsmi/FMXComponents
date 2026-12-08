@@ -1,6 +1,8 @@
 *.identcache
 *.stat
 *.local
+*.~dsk
+*.dsk
 /ComponentsSource/__history
 /Demo/ScrollYearsDemo.dproj.local
 /Demo/__history
@@ -43,5 +45,3 @@
 /Demo/TestBezierAnimation/TestBezierAnimation.res
 /__history
 /Demo/__recovery
-*.~dsk
-*.dsk
